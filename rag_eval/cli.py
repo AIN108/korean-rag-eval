@@ -11,6 +11,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import yaml
+
 from rag_eval.config import ConfigError, EmbedSpec, load_config
 from rag_eval.corpus import chunk_corpus, load_documents
 from rag_eval.expansion import load_glossary
@@ -111,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         commands = {"validate": cmd_validate, "run": cmd_run, "export-text": cmd_export_text}
         return commands[args.command](args.config)
-    except (ConfigError, FileNotFoundError, ValueError, OllamaError, ImportError) as e:
+    # yaml.YAMLError(설정·용어집 YAML 문법 오류)는 ValueError의 하위 클래스가 아니므로 따로 잡는다.
+    except (ConfigError, FileNotFoundError, ValueError, OllamaError, ImportError, yaml.YAMLError) as e:
         print(f"오류: {e}", file=sys.stderr)
         return 1
 
