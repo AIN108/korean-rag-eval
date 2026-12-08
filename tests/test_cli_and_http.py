@@ -85,3 +85,28 @@ def test_timeout_is_reported_without_uncaught_requests_exception():
             client.post("/api/chat", {})
     finally:
         client.close()
+
+
+def test_broken_config_yaml_prints_error_and_exits_1(tmp_path, capsys):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("name: [x\n", encoding="utf-8")  # 닫히지 않은 리스트
+    assert cli.main(["validate", "--config", str(bad)]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("오류: ") and "Traceback" not in err
+
+
+def test_broken_glossary_yaml_prints_error_and_exits_1(tmp_path, capsys, sample_docs_dir, sample_qa_path):
+    glossary = tmp_path / "glossary.yaml"
+    glossary.write_text("용어: [term\n", encoding="utf-8")
+    config = tmp_path / "cfg.yaml"
+    config.write_text(
+        json.dumps({
+            "name": "t", "docs_dir": str(sample_docs_dir), "qa_path": str(sample_qa_path),
+            "output_dir": str(tmp_path / "results"), "chunking": [{"size": 300, "overlap": 50}],
+            "embed_models": ["dummy"], "llm_models": [], "query_expansions": [None, str(glossary)],
+        }, ensure_ascii=False),  # JSON은 YAML의 부분집합
+        encoding="utf-8",
+    )
+    assert cli.main(["validate", "--config", str(config)]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("오류: ") and "Traceback" not in err
