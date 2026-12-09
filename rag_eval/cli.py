@@ -22,7 +22,9 @@ from rag_eval.qa import load_qa
 
 def cmd_validate(config_path: Path) -> int:
     cfg = load_config(config_path)
-    docs = load_documents(cfg.docs_dir, text_cache_dir=cfg.output_dir / ".cache" / "text")
+    docs = load_documents(
+        cfg.docs_dir, text_cache_dir=cfg.output_dir / ".cache" / "text", exclude_dir=cfg.output_dir
+    )
     items = load_qa(cfg.qa_path, docs, split=cfg.qa_split)
     for path in cfg.query_expansions:
         if path:
@@ -40,7 +42,9 @@ def cmd_validate(config_path: Path) -> int:
 def cmd_export_text(config_path: Path) -> int:
     """QA 작성에 사용할, 평가기가 실제 읽는 정규화 텍스트를 내보낸다."""
     cfg = load_config(config_path)
-    docs = load_documents(cfg.docs_dir, text_cache_dir=cfg.output_dir / ".cache" / "text")
+    docs = load_documents(
+        cfg.docs_dir, text_cache_dir=cfg.output_dir / ".cache" / "text", exclude_dir=cfg.output_dir
+    )
     cfg.output_dir.mkdir(parents=True, exist_ok=True)
     out_dir = Path(tempfile.mkdtemp(prefix="annotation-text-", dir=cfg.output_dir)).resolve()
     index = []
