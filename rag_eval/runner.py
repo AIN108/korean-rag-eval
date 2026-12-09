@@ -64,7 +64,7 @@ def run_experiment(
     config_path: Path | None = None,
 ) -> Path:
     cache_dir = cfg.output_dir / ".cache"
-    docs = load_documents(cfg.docs_dir, text_cache_dir=cache_dir / "text")
+    docs = load_documents(cfg.docs_dir, text_cache_dir=cache_dir / "text", exclude_dir=cfg.output_dir)
     items = load_qa(cfg.qa_path, docs, split=cfg.qa_split)
     # reranker 로드 실패(예: sentence-transformers 미설치)로 manifest 없는 빈 결과 폴더가 남지 않도록
     # 결과 폴더를 만들기 전에 준비한다.

@@ -68,11 +68,20 @@ def _read_document(path: Path, cache_dir: Path | None) -> str:
         raise ValueError(f"UTF-8로 읽을 수 없는 문서입니다: {path}") from e
 
 
-def load_documents(docs_dir: Path, text_cache_dir: Path | None = None) -> list[Document]:
-    """docs_dir 아래 .txt/.md/.pdf 문서를 읽는다. 텍스트가 없는 문서(스캔 PDF 등)는 경고 후 건너뛴다."""
+def load_documents(
+    docs_dir: Path, text_cache_dir: Path | None = None, exclude_dir: Path | None = None
+) -> list[Document]:
+    """docs_dir 아래 .txt/.md/.pdf 문서를 읽는다. 텍스트가 없는 문서(스캔 PDF 등)는 경고 후 건너뛴다.
+
+    exclude_dir(보통 output_dir)가 docs_dir 안의 하위 폴더이면 그 아래 파일(결과·.cache 등)은 읽지 않는다.
+    """
     if not docs_dir.is_dir():
         raise FileNotFoundError(f"문서 디렉터리가 없습니다: {docs_dir}")
     paths = sorted(p for p in docs_dir.rglob("*") if p.suffix.lower() in SUPPORTED_SUFFIXES)
+    if exclude_dir is not None:
+        root, excluded = docs_dir.resolve(), exclude_dir.resolve()
+        if excluded != root and excluded.is_relative_to(root):
+            paths = [p for p in paths if not p.resolve().is_relative_to(excluded)]
     if not paths:
         raise FileNotFoundError(f"{docs_dir}에 {'/'.join(SUPPORTED_SUFFIXES)} 문서가 없습니다")
     docs = []
